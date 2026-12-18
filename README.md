@@ -16,11 +16,15 @@ Todo se procesa en local; lo que generas se guarda en la carpeta `salida/`.
 1. Necesitas **Python 3.10 – 3.13** ([python.org](https://www.python.org/downloads/), marca *Add python.exe to PATH*).
    Recomendado también **Node.js** ([nodejs.org](https://nodejs.org)): yt-dlp lo usa para descifrar YouTube.
 2. Descarga el repositorio (botón verde *Code → Download ZIP*, o `git clone`).
-3. Doble clic en **`Instalar.bat`** (solo la primera vez, tarda unos minutos).
-4. Doble clic en **`Iniciar Taller.bat`** → se abre `http://localhost:5077`.
+3. Doble clic en **`Instalar.bat`** (solo la primera vez, tarda unos minutos). Al terminar crea el icono **Taller** en el Escritorio.
+4. A partir de ahí, doble clic en el icono **Taller**: se abre `http://localhost:5077` sin ventanas negras.
+   Si ya estaba encendido, solo abre la página. Para cerrarlo, botón **⏻ Apagar taller** en el menú.
+
+¿Has movido la carpeta o se ha borrado el icono? Abre `Crear acceso directo.bat`.
+`Iniciar Taller.bat` sigue disponible: abre el taller con su ventana negra, útil para ver errores.
 
 ffmpeg viene incluido (paquete `imageio-ffmpeg`); si ya tienes uno instalado en el PATH se usa ese.
-Al arrancar, el taller actualiza yt-dlp solo, porque YouTube cambia a menudo.
+Al arrancar, el taller actualiza yt-dlp solo en segundo plano, porque YouTube cambia a menudo.
 
 ## Mac / Linux
 

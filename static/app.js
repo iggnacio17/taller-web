@@ -80,6 +80,12 @@ function irA() {
 addEventListener("hashchange", irA);
 irA();
 
+$("#apagar").onclick = async () => {
+  if (!confirm("¿Apagar el taller? Las descargas o conversiones en marcha se cortarán.")) return;
+  await api("/api/apagar", { method: "POST" }).catch(() => {});
+  document.body.innerHTML = `<main style="display:grid;place-items:center;height:100vh;text-align:center">
+    <div><h1>Taller apagado</h1><p class="sub">Ya puedes cerrar esta pestaña. Para volver, abre el icono «Taller» del Escritorio.</p></div></main>`;
+};
 $("#abrirCarpeta").onclick = () => api("/api/abrir-carpeta", { method: "POST" }).catch(() => {});
 
 api("/api/estado").then(e => {

@@ -430,16 +430,51 @@ def inicio():
 
 def limpiar_tmp():
     for p in TMP.glob("*"):
+        if p.name == "taller.log":
+            continue
         try:
             p.unlink()
         except OSError:
             pass
 
 
+@app.post("/api/apagar")
+def apagar():
+    threading.Timer(0.5, lambda: os._exit(0)).start()
+    return jsonify({"ok": True})
+
+
+def ya_abierto() -> bool:
+    import socket
+
+    with socket.socket() as s:
+        s.settimeout(0.3)
+        return s.connect_ex(("127.0.0.1", PUERTO)) == 0
+
+
+def actualizar_ytdlp():
+    """YouTube cambia a menudo: actualiza yt-dlp en segundo plano (vale para la próxima descarga)."""
+    try:
+        subprocess.run([sys.executable.replace("pythonw", "python"), "-m", "pip", "install", "-U", "-q",
+                        "yt-dlp[default]"], capture_output=True, timeout=300,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except Exception:
+        pass
+
+
 if __name__ == "__main__":
-    limpiar_tmp()
     url = f"http://localhost:{PUERTO}"
-    print(f"\n  Taller abierto en {url}\n  (cierra esta ventana para apagarlo)\n")
-    if "--sin-navegador" not in sys.argv:
+    sin_navegador = "--sin-navegador" in sys.argv
+    if ya_abierto():  # ya estaba encendido: solo abrimos la página
+        if not sin_navegador:
+            webbrowser.open(url)
+        sys.exit(0)
+    if sys.stdout is None:  # arrancado sin ventana (pythonw): los mensajes van a un archivo
+        sys.stdout = sys.stderr = open(TMP / "taller.log", "w", encoding="utf-8", buffering=1)
+    limpiar_tmp()
+    print(f"\n  Taller abierto en {url}\n  (cierra esta ventana o pulsa «Apagar» en la página)\n")
+    if "--sin-actualizar" not in sys.argv:
+        threading.Thread(target=actualizar_ytdlp, daemon=True).start()
+    if not sin_navegador:
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()
     app.run(host="127.0.0.1", port=PUERTO, threaded=True, debug=False)

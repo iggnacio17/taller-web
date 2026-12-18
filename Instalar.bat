@@ -15,5 +15,6 @@ echo Instalando herramientas (la primera vez tarda unos minutos)...
 ".venv\Scripts\python.exe" -m pip install --upgrade pip -q
 ".venv\Scripts\python.exe" -m pip install -U -r requirements.txt || (echo. & echo La instalacion ha fallado. & pause & exit /b 1)
 echo.
-echo Listo. Abre "Iniciar Taller.bat".
+call "Crear acceso directo.bat"
+echo Listo. Abre el icono "Taller" del Escritorio.
 pause
