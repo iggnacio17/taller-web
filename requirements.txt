@@ -1,0 +1,6 @@
+flask>=3.0
+yt-dlp[default]
+imageio-ffmpeg
+pillow>=10
+pillow-heif
+rembg[cpu]

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23ffb547'/><path d='M4 11l3-6 2 4 1-2 2 4z' fill='%2315161a'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<aside class="lateral">
+  <a class="marca" href="#inicio"><span class="logo">▲</span> Taller</a>
+  <nav>
+    <a href="#inicio" data-ir="inicio"><i>⌂</i> Inicio</a>
+    <a href="#youtube" data-ir="youtube"><i>▶</i> Descargar de YouTube</a>
+    <a href="#fondo" data-ir="fondo"><i>✂</i> Quitar fondo</a>
+    <a href="#psx" data-ir="psx"><i>▦</i> Texturas PSX</a>
+    <a href="#convertir" data-ir="convertir"><i>⇄</i> Convertir archivos</a>
+    <a href="#recortar" data-ir="recortar"><i>⌁</i> Recortar audio/vídeo</a>
+  </nav>
+  <button class="boton secundario carpeta" id="abrirCarpeta">📂 Abrir carpeta «salida»</button>
+  <div id="avisos"></div>
+</aside>
+
+<main>
+  <!-- INICIO -->
+  <section id="inicio" class="vista">
+    <h1>Tu taller</h1>
+    <p class="sub">Todo se hace en tu PC. Lo que generas se guarda en la carpeta <b>salida</b>.</p>
+    <div class="rejilla">
+      <a class="tarjeta" href="#youtube"><i>▶</i><h3>Descargar de YouTube</h3><p>Vídeo hasta 4K o solo el audio en MP3, M4A, WAV…</p></a>
+      <a class="tarjeta" href="#fondo"><i>✂</i><h3>Quitar fondo</h3><p>Recorta personas, objetos o dibujos y saca un PNG transparente.</p></a>
+      <a class="tarjeta" href="#psx"><i>▦</i><h3>Texturas PSX</h3><p>Pixela, reduce colores y aplica el tramado de PlayStation 1.</p></a>
+      <a class="tarjeta" href="#convertir"><i>⇄</i><h3>Convertir archivos</h3><p>Imagen, audio y vídeo: PNG, WEBP, MP3, MP4, GIF…</p></a>
+      <a class="tarjeta" href="#recortar"><i>⌁</i><h3>Recortar audio/vídeo</h3><p>Marca inicio y fin mientras lo escuchas y corta.</p></a>
+    </div>
+  </section>
+
+  <!-- YOUTUBE -->
+  <section id="youtube" class="vista">
+    <h1>Descargar de YouTube</h1>
+    <p class="sub">Pega el enlace de un vídeo (también vale YouTube Shorts y muchas otras webs).</p>
+    <div class="fila">
+      <input id="ytUrl" type="url" placeholder="https://www.youtube.com/watch?v=…" class="crece">
+      <button class="boton" id="ytBuscar">Buscar</button>
+    </div>
+    <div id="ytInfo" class="ficha oculto"></div>
+    <div class="panel">
+      <div class="campos">
+        <label>Tipo
+          <select id="ytTipo"><option value="video">Vídeo</option><option value="audio">Solo audio</option></select>
+        </label>
+        <label>Calidad <select id="ytCalidad"></select></label>
+        <label>Formato <select id="ytFormato"></select></label>
+      </div>
+      <button class="boton grande" id="ytDescargar">Descargar</button>
+    </div>
+    <div id="ytTrabajos" class="trabajos"></div>
+  </section>
+
+  <!-- QUITAR FONDO -->
+  <section id="fondo" class="vista">
+    <h1>Quitar fondo</h1>
+    <p class="sub">La primera vez tarda un poco más: descarga el modelo de recorte (unos 170 MB) y luego va solo.</p>
+    <div class="soltar" id="fondoSoltar"><input type="file" accept="image/*" multiple hidden>
+      <b>Arrastra imágenes aquí</b><span>o haz clic para elegirlas · también puedes pegar con Ctrl+V</span></div>
+    <div class="panel">
+      <div class="campos">
+        <label>Modelo
+          <select id="fondoModelo">
+            <option value="isnet-general-use">General (recomendado)</option>
+            <option value="birefnet-general-lite">General de alta precisión (más lento)</option>
+            <option value="u2net_human_seg">Personas</option>
+            <option value="isnet-anime">Anime / dibujos</option>
+            <option value="u2net">Clásico (u2net)</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="fondoRecortar" checked> Recortar el espacio vacío</label>
+        <label class="check"><input type="checkbox" id="fondoSuavizar"> Limpiar bordes</label>
+        <label class="check"><input type="checkbox" id="fondoColorOn"> Poner color de fondo <input type="color" id="fondoColor" value="#ffffff"></label>
+      </div>
+    </div>
+    <div id="fondoResultados" class="resultados"></div>
+  </section>
+
+  <!-- PSX -->
+  <section id="psx" class="vista">
+    <h1>Texturas PSX</h1>
+    <p class="sub">Baja la resolución, limita los colores y aplica el tramado 4×4 típico de PlayStation 1. Se actualiza al momento.</p>
+    <div class="soltar" id="psxSoltar"><input type="file" accept="image/*" hidden>
+      <b>Arrastra una imagen aquí</b><span>o haz clic · también Ctrl+V</span></div>
+    <div class="psx oculto" id="psxZona">
+      <div class="panel psxControles">
+        <label>Tamaño (px)
+          <select id="psxTam"><option>32</option><option>64</option><option selected>128</option><option>256</option><option value="otro">Otro…</option></select>
+          <input type="number" id="psxTamOtro" min="4" max="1024" value="96" class="oculto">
+        </label>
+        <label>Forma
+          <select id="psxForma"><option value="ajustar">Mantener proporción</option><option value="cuadrado">Cuadrado (recorta el centro)</option><option value="estirar">Cuadrado (estira)</option></select>
+        </label>
+        <label>Reducción
+          <select id="psxEscala"><option value="suave">Suave (mezcla)</option><option value="bruta">Bruta (vecino más cercano)</option></select>
+        </label>
+        <label>Colores <output id="psxColoresV"></output>
+          <input type="range" id="psxColores" min="2" max="257" value="32">
+        </label>
+        <label class="check"><input type="checkbox" id="psx15" checked> Color de 15 bits (como PS1)</label>
+        <label>Tramado
+          <select id="psxTramado"><option value="bayer4">Bayer 4×4 (PS1)</option><option value="bayer2">Bayer 2×2</option><option value="no">Sin tramado</option></select>
+        </label>
+        <label>Fuerza del tramado <output id="psxFuerzaV"></output>
+          <input type="range" id="psxFuerza" min="0" max="100" value="50">
+        </label>
+        <label>Brillo <output id="psxBrilloV"></output><input type="range" id="psxBrillo" min="-60" max="60" value="0"></label>
+        <label>Contraste <output id="psxContrasteV"></output><input type="range" id="psxContraste" min="-60" max="60" value="0"></label>
+        <label>Saturación <output id="psxSatV"></output><input type="range" id="psxSat" min="-100" max="100" value="0"></label>
+        <label class="check"><input type="checkbox" id="psxAlfa" checked> Transparencia de 1 bit</label>
+        <label class="check"><input type="checkbox" id="psxMosaico"> Ver en mosaico (3×3)</label>
+        <div class="fila">
+          <label>Guardar a <select id="psxExport"><option value="1">1× (real)</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+          <button class="boton" id="psxGuardar">Guardar PNG</button>
+        </div>
+        <button class="boton secundario" id="psxReset">Restablecer ajustes</button>
+      </div>
+      <div class="psxVista">
+        <div class="psxEtiquetas"><span id="psxInfo"></span>
+          <label class="zoom">Zoom <input type="range" id="psxZoom" min="1" max="12" value="4"></label></div>
+        <div class="lienzo" id="psxLienzo"><canvas id="psxCanvas"></canvas><div id="psxTile" class="oculto"></div></div>
+        <details><summary>Ver original</summary><img id="psxOriginal" alt=""></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONVERTIR -->
+  <section id="convertir" class="vista">
+    <h1>Convertir archivos</h1>
+    <p class="sub">Imágenes, audio y vídeo. Puedes soltar varios a la vez.</p>
+    <div class="soltar" id="convSoltar"><input type="file" multiple hidden>
+      <b>Arrastra archivos aquí</b><span>o haz clic para elegirlos</span></div>
+    <div class="panel">
+      <div class="campos">
+        <label>Convertir a
+          <select id="convFormato">
+            <optgroup label="Imagen"><option>png</option><option>jpg</option><option>webp</option><option>ico</option><option>bmp</option><option>tga</option><option>tiff</option></optgroup>
+            <optgroup label="Audio"><option>mp3</option><option>wav</option><option>m4a</option><option>ogg</option><option>flac</option><option>opus</option></optgroup>
+            <optgroup label="Vídeo"><option selected>mp4</option><option>webm</option><option>mkv</option><option>mov</option><option>avi</option><option value="gif">gif (animado)</option></optgroup>
+          </select>
+        </label>
+        <label>Calidad
+          <select id="convCalidad"><option value="alta">Alta</option><option value="media" selected>Media</option><option value="baja">Baja (pesa menos)</option></select>
+        </label>
+        <label>Ancho (px, opcional) <input type="number" id="convAncho" min="16" max="7680" placeholder="igual"></label>
+        <label id="convFpsL" class="oculto">FPS del GIF <input type="number" id="convFps" min="1" max="50" value="12"></label>
+      </div>
+      <button class="boton grande" id="convEmpezar" disabled>Convertir</button>
+    </div>
+    <div id="convLista" class="trabajos"></div>
+  </section>
+
+  <!-- RECORTAR -->
+  <section id="recortar" class="vista">
+    <h1>Recortar audio/vídeo</h1>
+    <p class="sub">Reprodúcelo, pulsa «Marcar inicio» y «Marcar fin» donde quieras cortar.</p>
+    <div class="soltar" id="recSoltar"><input type="file" accept="audio/*,video/*" hidden>
+      <b>Arrastra un audio o vídeo aquí</b><span>o haz clic para elegirlo</span></div>
+    <div id="recZona" class="oculto">
+      <div id="recMedio" class="medio"></div>
+      <div class="panel">
+        <div class="campos">
+          <label>Inicio <div class="fila"><input id="recInicio" value="0:00.0"><button class="boton secundario" id="recMarcaIni">Marcar inicio</button></div></label>
+          <label>Fin <div class="fila"><input id="recFin" value=""><button class="boton secundario" id="recMarcaFin">Marcar fin</button></div></label>
+          <label class="check"><input type="checkbox" id="recRapido"> Rápido (sin recodificar, corte menos exacto)</label>
+        </div>
+        <div class="fila">
+          <button class="boton secundario" id="recProbar">▶ Escuchar el trozo</button>
+          <button class="boton grande" id="recEmpezar">Recortar</button>
+        </div>
+      </div>
+      <div id="recTrabajos" class="trabajos"></div>
+    </div>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
