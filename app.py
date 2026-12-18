@@ -107,9 +107,28 @@ def nuevo_trabajo(func, *args):
     return tid
 
 
+ERRORES_CLAROS = [
+    (r"HTTP Error 410|HTTP Error 404|Video unavailable|This video is unavailable|has been removed",
+     "Ese vídeo ya no existe o lo han quitado (la web lo ha borrado o desactivado)."),
+    (r"Private video|members-only|Join this channel", "Ese vídeo es privado o solo para miembros."),
+    (r"Sign in to confirm your age|age-restricted|inappropriate for some users",
+     "Ese vídeo tiene restricción de edad y pide iniciar sesión."),
+    (r"not available in your country|geo.?restrict", "Ese vídeo no está disponible en tu país."),
+    (r"HTTP Error 403", "La web ha bloqueado la descarga. Prueba otra vez en un rato."),
+    (r"HTTP Error 429|Too Many Requests", "Demasiadas descargas seguidas. Espera unos minutos."),
+    (r"Unsupported URL", "Esa web o ese enlace no es compatible."),
+    (r"is not a valid URL", "Eso no parece un enlace válido."),
+    (r"Unable to download webpage|getaddrinfo failed|timed out",
+     "No he podido conectar con la web. Revisa el enlace y tu conexión."),
+]
+
+
 def limpiar_error(msg: str) -> str:
-    msg = re.sub(r"\x1b\[[0-9;]*m", "", msg)
-    return msg.replace("ERROR: ", "").strip()[:600]
+    msg = re.sub(r"\x1b\[[0-9;]*m", "", msg).replace("ERROR: ", "").strip()
+    for patron, claro in ERRORES_CLAROS:
+        if re.search(patron, msg, re.I):
+            return f"{claro}\n(Detalle: {msg[:300]})"
+    return msg[:600]
 
 
 @app.get("/api/trabajo/<tid>")
@@ -315,8 +334,9 @@ def yt_info():
                     "alturas": alturas})
 
 
-def tarea_youtube(t, url, tipo, calidad, formato):
+def tarea_youtube(t, url, tipo, calidad, formato, desde=None, hasta=None):
     import yt_dlp
+    from yt_dlp.utils import download_range_func
 
     partes = {"n": 0}
 
@@ -344,7 +364,14 @@ def tarea_youtube(t, url, tipo, calidad, formato):
         o["format"] = "bv*+ba/b"
         o["format_sort"] = orden
         o["merge_output_format"] = formato
-    t["mensaje"] = "Conectando con YouTube…"
+    if desde is not None:  # solo un trozo: yt-dlp baja únicamente ese tramo
+        o["download_ranges"] = download_range_func(None, [(desde, hasta)])
+        o["force_keyframes_at_cuts"] = True  # corte exacto (recodifica solo el trozo)
+        marca = f"{int(desde // 60)}-{int(desde % 60):02d} a {int(hasta // 60)}-{int(hasta % 60):02d}"
+        o["outtmpl"] = str(SALIDA / f"%(title).110B [%(id)s] ({marca}).%(ext)s")
+        t["mensaje"] = "Bajando solo el trozo elegido…"
+    else:
+        t["mensaje"] = "Conectando con YouTube…"
     with yt_dlp.YoutubeDL(o) as ydl:
         info = ydl.extract_info(url, download=True)
     descargas = info.get("requested_downloads") or [{}]
@@ -360,8 +387,16 @@ def yt_descargar():
     url = (d.get("url") or "").strip()
     if not url:
         return jsonify({"error": "Pega un enlace primero."}), 400
+    desde = hasta = None
+    if d.get("desde") not in (None, "") or d.get("hasta") not in (None, ""):
+        try:
+            desde, hasta = segundos(d.get("desde")), segundos(d.get("hasta"))
+        except ValueError:
+            return jsonify({"error": "No entiendo los tiempos del trozo. Usa por ejemplo 3:00 y 5:25."}), 400
+        if not hasta or hasta <= desde:
+            return jsonify({"error": "El «hasta» tiene que ir después del «desde»."}), 400
     tid = nuevo_trabajo(tarea_youtube, url, d.get("tipo", "video"), d.get("calidad", "1080"),
-                        d.get("formato", "mp4"))
+                        d.get("formato", "mp4"), desde, hasta)
     return jsonify({"id": tid})
 
 

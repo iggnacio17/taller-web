@@ -116,6 +116,13 @@ api("/api/estado").then(e => {
   tipo.onchange = rellenar;
   rellenar();
 
+  const trozo = $("#ytTrozo");
+  trozo.onchange = () => {
+    $("#ytDesdeL").classList.toggle("oculto", !trozo.checked);
+    $("#ytHastaL").classList.toggle("oculto", !trozo.checked);
+    if (trozo.checked) $("#ytDesde").focus();
+  };
+
   $("#ytBuscar").onclick = async () => {
     const url = $("#ytUrl").value.trim();
     const ficha = $("#ytInfo");
@@ -130,7 +137,7 @@ api("/api/estado").then(e => {
         <div><h3>${esc(i.titulo)}</h3><p>${esc(i.canal || "")}${i.duracion ? " · " + hms(i.duracion).replace(/\.\d$/, "") : ""}</p>
         <p>Calidad máxima disponible: ${i.alturas[0] ? i.alturas[0] + "p" : "—"}</p></div>`;
     } catch (e) {
-      ficha.innerHTML = `<p style="color:var(--mal)">${esc(e.message)}</p>`;
+      ficha.innerHTML = `<p class="mal">${esc(e.message)}</p>`;
     }
   };
   $("#ytUrl").addEventListener("keydown", e => { if (e.key === "Enter") $("#ytBuscar").click(); });
@@ -138,10 +145,17 @@ api("/api/estado").then(e => {
   $("#ytDescargar").onclick = async () => {
     const url = $("#ytUrl").value.trim();
     if (!url) return $("#ytUrl").focus();
-    const titulo = $("#ytInfo h3")?.textContent || url;
+    const pedido = { url, tipo: tipo.value, calidad: calidad.value, formato: formato.value };
+    let titulo = $("#ytInfo h3")?.textContent || url;
+    if (trozo.checked) {
+      const desde = $("#ytDesde").value.trim(), hasta = $("#ytHasta").value.trim();
+      if (!hasta) return $("#ytHasta").focus();
+      Object.assign(pedido, { desde: desde || "0", hasta });
+      titulo += ` (${desde || "0:00"} → ${hasta})`;
+    }
     const t = tarjetaTrabajo($("#ytTrabajos"), titulo);
     try {
-      const { id } = await postJSON("/api/youtube/descargar", { url, tipo: tipo.value, calidad: calidad.value, formato: formato.value });
+      const { id } = await postJSON("/api/youtube/descargar", pedido);
       t.seguir(id);
     } catch (e) { t.fallo(e.message); }
   };
