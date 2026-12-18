@@ -491,7 +491,7 @@ def actualizar_ytdlp():
     """YouTube cambia a menudo: actualiza yt-dlp en segundo plano (vale para la próxima descarga)."""
     try:
         subprocess.run([sys.executable.replace("pythonw", "python"), "-m", "pip", "install", "-U", "-q",
-                        "yt-dlp[default]"], capture_output=True, timeout=300,
+                        "yt-dlp[default,curl-cffi]"], capture_output=True, timeout=300,
                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except Exception:
         pass

@@ -1,5 +1,5 @@
 flask>=3.0
-yt-dlp[default]
+yt-dlp[default,curl-cffi]
 imageio-ffmpeg
 pillow>=10
 pillow-heif
